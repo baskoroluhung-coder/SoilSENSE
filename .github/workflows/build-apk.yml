@@ -23,7 +23,7 @@ jobs:
 
       - name: Extract source ZIP
         run: |
-          unzip -q "SoilSense-Android-upload-ready (1).zip" -d source
+          unzip -q "SoilSense-source.zip" -d source
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
