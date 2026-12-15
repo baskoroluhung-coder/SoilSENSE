@@ -1,3 +1,4 @@
+
 name: Build SoilSense APK
 
 on:
@@ -24,25 +25,17 @@ jobs:
         run: |
           unzip -q "SoilSense-Android-upload-ready (1).zip" -d source
 
-      - name: Find Android project
-        run: |
-          WRAPPER=$(find source -name gradlew -type f -print -quit)
-          if [ -z "$WRAPPER" ]; then
-            echo "File gradlew tidak ditemukan di dalam ZIP."
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$WRAPPER")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-      - name: Build debug APK
-        run: |
-          cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+      - name: Build SoilSense APK
+        run: gradle -p source :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SoilSense-APK
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          path: source/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
