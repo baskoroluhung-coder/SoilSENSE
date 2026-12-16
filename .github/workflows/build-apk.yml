@@ -24,6 +24,28 @@ jobs:
       - name: Extract source ZIP
         run: |
           unzip -q "SoilSense-source.zip" -d source
+                
+      - name: Fix USB Serial dependency
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          app = Path("source/app/build.gradle.kts")
+          s = app.read_text()
+          s = s.replace(
+              "io.github.mik3y:usb-serial-for-android",
+              "com.github.mik3y:usb-serial-for-android"
+          )
+          app.write_text(s)
+
+          settings = Path("source/settings.gradle.kts")
+          s = settings.read_text()
+          s = s.replace(
+              "repositories { google(); mavenCentral() }",
+              'repositories { google(); mavenCentral(); maven { url = uri("https://jitpack.io") } }'
+          )
+          settings.write_text(s)
+          PY
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
